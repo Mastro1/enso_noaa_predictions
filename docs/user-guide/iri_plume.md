@@ -1,30 +1,50 @@
-# IRI Multi-Model Plumes
+# IRI Multi-Model Plumes (Discontinued / Legacy Support)
 
-The International Research Institute for Climate and Society (IRI) at Columbia Climate School publishes multi-model seasonal plume forecasts comprising both **Dynamical** and **Statistical** models.
+> [!WARNING]
+> **Live IRI Fetching Discontinued / Unsupported**:
+> The International Research Institute for Climate and Society (IRI) at Columbia Climate School **no longer publicly shares ENSO plume table values or forecasts** on their website.
+>
+> Attempting live fetching via `ENSOClient(source="iri")` will fail and raise a `RuntimeError` unless a pre-existing local cache file (`data/enso_predictions.csv`) is provided.
+>
+> **Recommended Alternative**: Use **NOAA Climate Prediction Center (CPC)** (`source="noaa"`), which provides active, official Relative Oceanic Niño Index (RONI) probabilistic forecasts, categorical ENSO probabilities, and 9-category strength distributions.
 
 ---
 
-## Accessing IRI Forecasts
+## Legacy Provider Architecture
+
+For users with archived historical IRI plume CSV files or cached predictions, `IRIENSOProvider` supports loading and visualizing multi-model plumes with **Dynamical** and **Statistical** models.
 
 ```python
 from enso_noaa import ENSOClient
 
-client = ENSOClient(source="iri")
-result = client.get_forecast()
-
-print("Issuance:", result.init_month, result.init_year)
-df = result.to_dataframe()
-print(df.head())
+# Attempting live fetch without cache will raise RuntimeError:
+try:
+    client = ENSOClient(source="iri")
+    result = client.get_forecast()
+except RuntimeError as exc:
+    print(f"Expected failure: {exc}")
 ```
 
 ---
 
-## Plume Visualizations
+## Plume Visualizations (Historical / Cached Plumes)
 
-`result.plot()` renders the plume with distinct color coding for Dynamical (steelblue) and Statistical (darkorange) models alongside the ensemble mean (black):
+When cached or historical plume datasets are loaded, `result.plot()` renders the plume with distinct color coding for Dynamical (steelblue) and Statistical (darkorange) models alongside the ensemble mean (black):
 
 ```python
 import matplotlib.pyplot as plt
+from enso_noaa import ENSOForecastResult
+import pandas as pd
+
+# Load archived / cached plume CSV
+df_cached = pd.read_csv("path/to/cached_iri_plume.csv")
+result = ENSOForecastResult(
+    source="IRI",
+    product="plume",
+    data=df_cached,
+    init_month="Aug",
+    init_year=2026
+)
 
 result.plot(save_path="docs/assets/iri_plume.png")
 plt.show()
@@ -34,11 +54,6 @@ plt.show()
 
 ---
 
-## Local Caching Architecture
+## Local Caching Fallback
 
-To protect against network dropouts or upstream IRI changes, `IRIENSOProvider` automatically maintains a local CSV cache in the user's cache directory:
-
-```python
-# Force a cache refresh
-result = client.get_forecast(force_download=True)
-```
+If you have historical forecast plumes, place them at `src/enso_noaa/data/enso_predictions.csv`. `IRIENSOProvider` will automatically detect the cache file and use it as a fallback instead of making live web requests.

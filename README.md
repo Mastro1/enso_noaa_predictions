@@ -193,13 +193,23 @@ plot_enso_phase_metric(
 
 ---
 
-### 📈 IRI Multi-Model Plume
-Supports the Columbia Climate School IRI multi-model plume dataset with automatic local disk caching to ensure zero latency and offline resilience.
+### 📈 IRI Multi-Model Plume (Legacy / Discontinued by Upstream)
+
+> [!WARNING]
+> **Live IRI Fetching Discontinued**: The Columbia Climate School IRI website **no longer publicly shares ENSO plume table values**.
+> Calling `ENSOClient(source="iri").get_forecast()` will raise a `RuntimeError` unless a local CSV cache is present at `src/enso_noaa/data/enso_predictions.csv`.
+> **Please use NOAA CPC (`source="noaa"`, default) for active operational forecasts.**
 
 ```python
-iri_client = ENSOClient(source="iri")
-iri_forecast = iri_client.get_forecast()
-iri_forecast.plot()
+# IRI client (requires local cache, live fetching is discontinued upstream):
+from enso_noaa import ENSOClient
+
+try:
+    iri_client = ENSOClient(source="iri")
+    iri_forecast = iri_client.get_forecast()
+    iri_forecast.plot()
+except RuntimeError as exc:
+    print(f"IRI discontinued: {exc}")
 ```
 
 <div align="center">

@@ -205,9 +205,12 @@ class IRIENSOProvider(BaseENSOProvider):
         self, model: str = "total_avg"
     ) -> tuple[pd.DataFrame, str, int]:
         """Load locally cached plume CSV when live IRI fetch fails."""
-        if not _CACHE_PATH.is_file():
-            raise FileNotFoundError(
-                f"ENSO cache not found at {_CACHE_PATH}. Cannot fall back after IRI fetch failure."
+        if not _CACHE_PATH.exists():
+            raise RuntimeError(
+                f"Live IRI ENSO forecast fetching is discontinued and no longer supported because "
+                f"Columbia Climate School IRI is no longer publicly sharing plume data. "
+                f"No local cache was found at {_CACHE_PATH}. "
+                f"Please use NOAA CPC (source='noaa') as the operational provider."
             )
         df = pd.read_csv(_CACHE_PATH)
         forecast_cols = [c for c in df.columns if c not in ("Model", "Type")]

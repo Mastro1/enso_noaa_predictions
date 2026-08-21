@@ -11,11 +11,11 @@ The core interface is [`ENSOClient`](../api/client.md). You can instantiate it f
 ```python
 from enso_noaa import ENSOClient
 
-# NOAA CPC Client (Default)
+# NOAA CPC Client (Default & Recommended Operational Provider)
 noaa = ENSOClient(source="noaa")
 
-# Columbia Climate School IRI Client
-iri = ENSOClient(source="iri")
+# Note: Live IRI fetching is discontinued upstream (website stopped sharing data).
+# source="iri" is supported only when using local historical cache files.
 ```
 
 ---
