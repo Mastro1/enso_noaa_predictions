@@ -253,14 +253,18 @@ def plot_enso_predictions(
     init_month: str,
     init_year: int,
     ax: Axes | None = None,
+    save_path: str | Path | None = None,
+    **kwargs,
 ) -> Axes:
     """Plot ENSO forecast predictions (IRI plume or NOAA outlook)."""
     # If given NOAA Outlook format with 5%..95% columns
     if "5%" in df.columns and "95%" in df.columns:
-        return plot_noaa_outlook(df, init_month=init_month, init_year=init_year, ax=ax)
+        return plot_noaa_outlook(df, init_month=init_month, init_year=init_year, ax=ax, save_path=save_path, **kwargs)
 
     if ax is None:
-        _, ax = plt.subplots(figsize=(11, 5))
+        fig, ax = plt.subplots(figsize=(11, 5), dpi=150)
+    else:
+        fig = ax.figure
 
     season_cols = [c for c in df.columns if c not in ("Model", "Type")]
     ax.axhline(0, color="gray", linewidth=0.8, linestyle=":", zorder=1)
@@ -291,7 +295,9 @@ def plot_enso_predictions(
     if handles:
         ax.legend(handles, labels, fontsize=9, loc="upper right")
 
-    ax.figure.tight_layout()
+    fig.tight_layout()
+    if save_path:
+        fig.savefig(save_path, bbox_inches="tight")
     return ax
 
 
@@ -302,6 +308,7 @@ def plot_enso_forecast(
     product: str = "outlook",
     source: str = "noaa",
     ax: Axes | None = None,
+    save_path: str | Path | None = None,
     **kwargs,
 ) -> Axes:
     """Master visualizer dispatching to the appropriate plot function."""
@@ -310,13 +317,13 @@ def plot_enso_forecast(
 
     if src == "noaa":
         if prod in ("outlook", "roni_outlook"):
-            return plot_noaa_outlook(df, init_month, init_year, ax=ax, **kwargs)
+            return plot_noaa_outlook(df, init_month, init_year, ax=ax, save_path=save_path, **kwargs)
         elif prod in ("probabilities", "probs"):
-            return plot_noaa_probabilities(df, init_month, init_year, ax=ax, **kwargs)
+            return plot_noaa_probabilities(df, init_month, init_year, ax=ax, save_path=save_path, **kwargs)
         elif prod in ("strengths", "strength_probs"):
-            return plot_noaa_strengths(df, init_month, init_year, ax=ax, **kwargs)
+            return plot_noaa_strengths(df, init_month, init_year, ax=ax, save_path=save_path, **kwargs)
 
-    return plot_enso_predictions(df, init_month, init_year, ax=ax)
+    return plot_enso_predictions(df, init_month, init_year, ax=ax, save_path=save_path, **kwargs)
 
 
 def plot_enso_phase_metric(

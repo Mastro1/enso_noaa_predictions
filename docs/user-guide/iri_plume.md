@@ -19,17 +19,6 @@ print(df.head())
 
 ---
 
-## Local Caching Architecture
-
-To protect against network dropouts or upstream IRI changes, `IRIENSOProvider` automatically maintains a local CSV cache in the user's cache directory:
-
-```python
-# Force a cache refresh
-result = client.get_forecast(force_download=True)
-```
-
----
-
 ## Plume Visualizations
 
 `result.plot()` renders the plume with distinct color coding for Dynamical (steelblue) and Statistical (darkorange) models alongside the ensemble mean (black):
@@ -37,6 +26,19 @@ result = client.get_forecast(force_download=True)
 ```python
 import matplotlib.pyplot as plt
 
-result.plot(save_path="iri_plume.png")
+result.plot(save_path="docs/assets/iri_plume.png")
 plt.show()
+```
+
+![IRI Multi-Model Plume](../assets/iri_plume.png)
+
+---
+
+## Local Caching Architecture
+
+To protect against network dropouts or upstream IRI changes, `IRIENSOProvider` automatically maintains a local CSV cache in the user's cache directory:
+
+```python
+# Force a cache refresh
+result = client.get_forecast(force_download=True)
 ```

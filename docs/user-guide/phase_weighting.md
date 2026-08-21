@@ -27,7 +27,7 @@ phase_history = classify_enso_phases(
 )
 
 print(phase_history.tail(10))
-# Returns DataFrame with ['year', 'roni_mean', 'phase']
+# Returns DataFrame with ['year', 'roni_season', 'enso_phase', 'phase']
 ```
 
 ---
@@ -37,23 +37,24 @@ print(phase_history.tail(10))
 Given historical loss ratios or burning costs per year, compute conditional summaries:
 
 ```python
-from enso_noaa import phase_conditional_metric
+from enso_noaa import phase_conditional_metric, plot_enso_phase_metric
+import pandas as pd
+import matplotlib.pyplot as plt
 
 # Example historical loss data
-import pandas as pd
 crop_loss_df = pd.DataFrame({
-    "year": [2018, 2019, 2020, 2021, 2022, 2023],
-    "loss_ratio": [0.35, 0.92, 0.40, 0.28, 0.85, 0.30],
-    "premium": [1000, 1200, 1100, 1300, 1500, 1400]
+    "year": phase_history["year"],
+    "loss_ratio": [0.35, 0.92, 0.40, 0.28, 0.85, ...],
+    "premium": 1000.0
 })
 
-cond_summary = phase_conditional_metric(
+merged, summary, unconditional = phase_conditional_metric(
     crop_loss_df,
     phase_history,
     value_col="loss_ratio",
     weight_col="premium"
 )
-print(cond_summary)
+print(summary)
 ```
 
 ---
@@ -73,8 +74,27 @@ upcoming_probs = {
 }
 
 weighted_expected_lr = enso_weighted_value(
-    cond_summary,
+    summary,
     upcoming_probs
 )
 print(f"ENSO-Weighted Loss Ratio: {weighted_expected_lr:.2%}")
 ```
+
+---
+
+## 4. Visualizing Phase Conditional Metrics
+
+```python
+plot_enso_phase_metric(
+    merged,
+    summary,
+    value_col="loss_ratio",
+    weighted_value=weighted_expected_lr,
+    unconditional_value=unconditional,
+    metric_label="Loss Ratio (%)",
+    save_path="docs/assets/phase_metric.png"
+)
+plt.show()
+```
+
+![ENSO Phase Conditional Diagnostic](../assets/phase_metric.png)

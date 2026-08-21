@@ -111,16 +111,32 @@ from enso_noaa import ENSOClient
 client = ENSOClient(source="noaa")
 outlook = client.get_forecast(product="outlook")
 p50_row = outlook.get_percentile("50%")
+outlook.plot()
 ```
+
+<div align="center">
+  <img src="docs/assets/roni_outlook.png" alt="NOAA CPC RONI Outlook Fan Chart" width="85%" />
+</div>
+
+---
 
 ### 📊 Seasonal ENSO & Strength Probabilities
 Access seasonal likelihoods for La Niña, Neutral, and El Niño, alongside the 9-category granular strength breakdown (e.g. *Very Strong El Niño*, *Moderate La Niña*).
 
 ```python
 probs = client.get_forecast(product="probabilities")
-df_probs = probs.to_dataframe()
-# Columns: ['Season', 'La Nina', 'Neutral', 'El Nino']
+probs.plot()
+
+strengths = client.get_forecast(product="strengths")
+strengths.plot()
 ```
+
+<div align="center">
+  <img src="docs/assets/enso_probabilities.png" alt="NOAA CPC ENSO Probabilities" width="48%" />
+  <img src="docs/assets/enso_strengths.png" alt="NOAA CPC ENSO Strengths" width="48%" />
+</div>
+
+---
 
 ### 🗓️ Historical RONI Observations & Archives
 Retrieve continuous historical 3-month running mean RONI observations from 1950 to the present, or query retrospective forecast archives:
@@ -133,11 +149,13 @@ historical_df = client.get_historical_roni()
 archive = client.get_forecast(product="outlook", year=2024, month=1)
 ```
 
+---
+
 ### 🌾 Agricultural & Parametric Risk Weighting
 Classify historical years by ENSO phase over custom crop windows—even those straddling the December–January boundary (e.g., Austral summer `NDJ`, `DJF`, `JFM`)—and compute forecast-weighted loss metrics:
 
 ```python
-from enso_noaa import classify_enso_phases, enso_weighted_value, phase_conditional_metric
+from enso_noaa import classify_enso_phases, enso_weighted_value, phase_conditional_metric, plot_enso_phase_metric
 
 # 1. Classify historical years based on crop season RONI
 phase_history = classify_enso_phases(
@@ -148,7 +166,7 @@ phase_history = classify_enso_phases(
 )
 
 # 2. Compute phase-conditional loss ratio summary
-cond_summary = phase_conditional_metric(
+merged, cond_summary, unconditional = phase_conditional_metric(
     crop_df, 
     phase_history, 
     value_col="loss_ratio", 
@@ -159,7 +177,21 @@ cond_summary = phase_conditional_metric(
 forecast_probs = {"El Nino": 0.15, "Neutral": 0.65, "La Nina": 0.20}
 weighted_lr = enso_weighted_value(cond_summary, forecast_probs)
 print(f"ENSO-Weighted Expected Loss Ratio: {weighted_lr:.2%}")
+
+# 4. Plot two-panel diagnostic
+plot_enso_phase_metric(
+    merged, cond_summary,
+    value_col="loss_ratio",
+    weighted_value=weighted_lr,
+    unconditional_value=unconditional
+)
 ```
+
+<div align="center">
+  <img src="docs/assets/phase_metric.png" alt="ENSO Phase Conditional Diagnostic" width="85%" />
+</div>
+
+---
 
 ### 📈 IRI Multi-Model Plume
 Supports the Columbia Climate School IRI multi-model plume dataset with automatic local disk caching to ensure zero latency and offline resilience.
@@ -169,6 +201,10 @@ iri_client = ENSOClient(source="iri")
 iri_forecast = iri_client.get_forecast()
 iri_forecast.plot()
 ```
+
+<div align="center">
+  <img src="docs/assets/iri_plume.png" alt="IRI Multi-Model Plume" width="85%" />
+</div>
 
 ---
 
@@ -200,7 +236,7 @@ mkdocs serve
 
 ## Testing
 
-Run the test suite with `pytest`:
+Run the test suite with `pytest` or Python `unittest`:
 ```bash
 # Run fast offline test suite (mock fixtures)
 pytest tests/ -v

@@ -6,11 +6,21 @@
 
 ## Why `enso_noaa_predictions`?
 
-- **Official NOAA CPC RONI Architecture**: Full support for the newly adopted Relative Oceanic Niño Index (RONI) 9-season probabilistic forecasts, categorical ENSO probabilities, and 9-category strength breakdown.
+- **Official NOAA CPC RONI Architecture**: Full support for the Relative Oceanic Niño Index (RONI) 9-season probabilistic forecasts, categorical ENSO probabilities, and 9-category strength breakdown.
 - **Historical Climate Continuity**: Access continuous 3-month running mean RONI observations from 1950 to present, alongside retrospective monthly forecast archives.
 - **Parametric Risk & Insurance Analytics**: Cross-boundary crop season aggregation (e.g. `NDJ-DJF-JFM`) and probability-weighted parametric pricing (loss ratio / burning cost blending).
 - **Zero-Friction Visualization**: Production-ready Matplotlib plots matching official NOAA CPC and IRI graphical aesthetics.
 - **Modern Python Design**: Fully typed with PEP 561 `py.typed`, backwards-compatible functional facades, and rich `ENSOForecastResult` domain objects.
+
+---
+
+## Visual Showcase
+
+### NOAA CPC RONI Outlook Fan Chart
+![NOAA CPC RONI Outlook Fan Chart](assets/roni_outlook.png)
+
+### NOAA CPC Seasonal ENSO Probabilities
+![NOAA CPC ENSO Probabilities](assets/enso_probabilities.png)
 
 ---
 

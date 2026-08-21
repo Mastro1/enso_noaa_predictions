@@ -29,44 +29,57 @@ client = ENSOClient(source="noaa")
 outlook = client.get_forecast(product="outlook")
 
 # Save directly to file or render to matplotlib axes
-fig_ax = outlook.plot(save_path="roni_outlook.png")
+fig_ax = outlook.plot(save_path="docs/assets/roni_outlook.png")
+plt.show()
 ```
+
+![NOAA CPC RONI Outlook Fan Chart](../assets/roni_outlook.png)
 
 ---
 
 ## 2. Categorical Probabilities
 
-Probabilities for each season summing to 100%:
+Seasonal categorical probabilities for La Niña, Neutral, and El Niño summing to 100%:
 
 ```python
 probs = client.get_forecast(product="probabilities")
-probs.plot(save_path="enso_probabilities.png")
+probs.plot(save_path="docs/assets/enso_probabilities.png")
+plt.show()
 ```
+
+![NOAA CPC ENSO Probabilities](../assets/enso_probabilities.png)
 
 ---
 
 ## 3. Detailed Strength Breakdown
 
-NOAA CPC bins forecasts into 9 strength categories:
-1. Very Strong El Niño ($RONI \ge +2.0^\circ\text{C}$)
-2. Strong El Niño ($+1.5 \le RONI < +2.0^\circ\text{C}$)
-3. Moderate El Niño ($+1.0 \le RONI < +1.5^\circ\text{C}$)
-4. Weak El Niño ($+0.5 \le RONI < +1.0^\circ\text{C}$)
-5. Neutral ($-0.5 < RONI < +0.5^\circ\text{C}$)
-6. Weak La Niña ($-1.0 < RONI \le -0.5^\circ\text{C}$)
-7. Moderate La Niña ($-1.5 < RONI \le -1.0^\circ\text{C}$)
-8. Strong La Niña ($RONI \le -1.5^\circ\text{C}$)
+NOAA CPC bins probabilistic forecasts into **9 granular strength categories**:
+
+| Category | RONI Anomaly Threshold | Official Band |
+| :--- | :--- | :--- |
+| **Very Strong El Niño** | $\text{RONI} \ge +2.0^\circ\text{C}$ | `Index >= 2.0°C` |
+| **Strong El Niño** | $+1.5^\circ\text{C} \le \text{RONI} < +2.0^\circ\text{C}$ | `1.5°C <= Index < 2.0°C` |
+| **Moderate El Niño** | $+1.0^\circ\text{C} \le \text{RONI} < +1.5^\circ\text{C}$ | `1.0°C <= Index < 1.5°C` |
+| **Weak El Niño** | $+0.5^\circ\text{C} \le \text{RONI} < +1.0^\circ\text{C}$ | `0.5°C <= Index < 1.0°C` |
+| **Neutral** | $-0.5^\circ\text{C} < \text{RONI} < +0.5^\circ\text{C}$ | `-0.5°C < Index < 0.5°C` |
+| **Weak La Niña** | $-1.0^\circ\text{C} < \text{RONI} \le -0.5^\circ\text{C}$ | `-0.5°C >= Index > -1.0°C` |
+| **Moderate La Niña** | $-1.5^\circ\text{C} < \text{RONI} \le -1.0^\circ\text{C}$ | `-1.0°C >= Index > -1.5°C` |
+| **Strong La Niña** | $-2.0^\circ\text{C} < \text{RONI} \le -1.5^\circ\text{C}$ | `-1.5°C >= Index > -2.0°C` |
+| **Very Strong La Niña** | $\text{RONI} \le -2.0^\circ\text{C}$ | `Index <= -2.0°C` |
 
 ```python
 strengths = client.get_forecast(product="strengths")
-strengths.plot(save_path="enso_strengths.png")
+strengths.plot(save_path="docs/assets/enso_strengths.png")
+plt.show()
 ```
+
+![NOAA CPC ENSO Strength Probabilities](../assets/enso_strengths.png)
 
 ---
 
 ## 4. Retrospective Archives
 
-You can query retrospective monthly forecasts using `year` and `month`:
+You can query retrospective monthly forecasts from the NOAA CPC archive using `year` and `month`:
 
 ```python
 archive = client.get_forecast(product="outlook", year=2024, month=3)
