@@ -1,0 +1,115 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enso-noaa-predictions"
+version = "0.1.0"
+description = "Python toolkit for NOAA CPC and IRI ENSO forecasts, RONI observations, phase classification, and parametric climate analytics."
+readme = "README.md"
+authors = [
+    { name = "Massimo Poretti" }
+]
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = [
+    "enso",
+    "noaa",
+    "climate",
+    "roni",
+    "el-nino",
+    "la-nina",
+    "meteorology",
+    "weather",
+    "forecasting",
+    "iri",
+    "parametric-insurance"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pandas>=1.5.0",
+    "numpy>=1.20.0",
+    "requests>=2.28.0",
+    "beautifulsoup4>=4.11.0",
+    "matplotlib>=3.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+    "responses>=0.23.0",
+]
+docs = [
+    "mkdocs>=1.5.0",
+    "mkdocs-material>=9.4.0",
+    "mkdocstrings[python]>=0.24.0",
+    "pymdown-extensions>=10.0",
+]
+all = [
+    "enso-noaa-predictions[dev,docs]",
+]
+
+[project.urls]
+Homepage = "https://github.com/Mastro1/enso_noaa_predictions"
+Documentation = "https://mastro1.github.io/enso_noaa_predictions"
+Repository = "https://github.com/Mastro1/enso_noaa_predictions.git"
+"Bug Tracker" = "https://github.com/Mastro1/enso_noaa_predictions/issues"
+Changelog = "https://github.com/Mastro1/enso_noaa_predictions/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+enso_noaa = ["py.typed"]
+enso_noaa_predictions = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+addopts = "-ra -q --strict-markers"
+pythonpath = ["src"]
+markers = [
+    "network: marks tests that make live network requests to NOAA / IRI servers (deselect with '-m \"not network\"')",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true

@@ -1,0 +1,86 @@
+site_name: enso_noaa_predictions
+site_description: Python toolkit for NOAA CPC and IRI ENSO forecasts, RONI observations, phase classification, and parametric climate analytics.
+site_author: Massimo Poretti
+site_url: https://mastro1.github.io/enso_noaa_predictions/
+repo_url: https://github.com/Mastro1/enso_noaa_predictions
+repo_name: Mastro1/enso_noaa_predictions
+
+theme:
+  name: material
+  palette:
+    # Light mode
+    - scheme: default
+      primary: indigo
+      accent: deep orange
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Dark mode
+    - scheme: slate
+      primary: indigo
+      accent: deep orange
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_root_heading: true
+            show_source: true
+            heading_level: 2
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets
+  - pymdownx.keys
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - tables
+  - attr_list
+  - md_in_html
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - Quickstart: getting-started/quickstart.md
+  - User Guide:
+      - NOAA CPC RONI Forecasts: user-guide/noaa_roni.md
+      - IRI Multi-Model Plumes: user-guide/iri_plume.md
+      - Phase Classification & Pricing: user-guide/phase_weighting.md
+      - Visualization & Plotting: user-guide/plotting.md
+  - API Reference:
+      - enso_noaa.client: api/client.md
+      - enso_noaa.noaa: api/noaa.md
+      - enso_noaa.iri: api/iri.md
+      - enso_noaa.analysis: api/analysis.md
+      - enso_noaa.plot: api/plot.md
+  - Contributing: CONTRIBUTING.md
+  - Changelog: CHANGELOG.md
