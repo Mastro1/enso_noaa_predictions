@@ -37,7 +37,7 @@ print(df.head())
 ```
 
 ### Extracting a Specific Percentile
-For integration into parametric pricing or loss models, you can extract a single percentile row (e.g. median 50% or 95% extreme):
+For downstream climate analysis or scenario modeling, you can extract a single percentile row (e.g. median 50% or 95% extreme):
 
 ```python
 p50 = result.get_percentile("50%")

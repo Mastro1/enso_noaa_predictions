@@ -83,8 +83,8 @@ class TestPlotting(unittest.TestCase):
             "n_years": [10, 25, 12],
             "total_weight": [1000, 2500, 1200],
         })
-        save_file = self.tmp_path / "phase_metric.png"
-        ax = plot_enso_phase_metric(summary, metric_label="Loss Ratio", as_pct=True, save_path=save_file)
+        save_file = self.tmp_path / "metric_plot.png"
+        ax = plot_enso_phase_metric(summary, metric_label="Metric Value", save_path=save_file)
         self.assertIsNotNone(ax)
         self.assertTrue(save_file.exists())
 

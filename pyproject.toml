@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "enso-noaa-predictions"
 version = "0.1.0"
-description = "Python toolkit for NOAA CPC and IRI ENSO forecasts, RONI observations, phase classification, and parametric climate analytics."
+description = "Python toolkit for NOAA CPC and IRI ENSO forecasts, RONI observations, and climate analytics."
 readme = "README.md"
 authors = [
     { name = "Massimo Poretti" }
@@ -23,12 +23,10 @@ keywords = [
     "weather",
     "forecasting",
     "iri",
-    "parametric-insurance"
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
-    "Intended Audience :: Financial and Insurance Industry",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -38,7 +36,6 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Atmospheric Science",
-    "Topic :: Office/Business :: Financial :: Investment",
     "Typing :: Typed",
 ]
 dependencies = [

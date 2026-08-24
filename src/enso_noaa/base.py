@@ -51,7 +51,7 @@ class ENSOForecastResult:
         """Extract a specific percentile as a single-row DataFrame.
 
         Formatted with columns ``['Model', 'Type', '<Season1>', '<Season2>', ...]``
-        for compatibility with downstream loss curve models.
+        for compatibility with downstream analysis models.
 
         Parameters
         ----------
@@ -83,13 +83,13 @@ class ENSOForecastResult:
                     f"Percentile {percentile!r} not found in Outlook table. Available: {avail}"
                 )
 
-            seasons = df[season_col].tolist()
+            seasons_list = df[season_col].tolist()
             values = pd.to_numeric(df[target_col], errors="coerce").tolist()
             row_dict: dict[str, Any] = {
                 "Model": f"NOAA RONI {target_col}",
                 "Type": "Percentile",
             }
-            for s, v in zip(seasons, values):
+            for s, v in zip(seasons_list, values):
                 row_dict[s] = v
             return pd.DataFrame([row_dict])
 
@@ -107,15 +107,17 @@ class ENSOForecastResult:
         raise ValueError(f"Cannot extract percentile from DataFrame with schema: {list(df.columns)}")
 
     def get_phase_probabilities(
-        self, crop_seasons: list[str] | None = None
+        self, seasons: list[str] | None = None, **kwargs: Any
     ) -> dict[str, float] | pd.DataFrame:
         """Extract phase probabilities (La Nina / Neutral / El Nino).
 
-        If ``crop_seasons`` is provided, averages probabilities across those
+        If ``seasons`` is provided, averages probabilities across those
         seasons and returns a dict summing to ~1.0. Otherwise returns the full
         per-season probability DataFrame.
         """
         from .analysis import forecast_phase_probs, plume_to_phase_probs
+
+        target_seasons = seasons if seasons is not None else kwargs.get("crop_seasons")
 
         df = self.data.copy()
         norm_map = {normalise_text(c): c for c in df.columns}
@@ -139,8 +141,8 @@ class ENSOForecastResult:
         else:
             raise ValueError(f"Cannot extract phase probabilities from product {self.product!r}")
 
-        if crop_seasons is not None:
-            return forecast_phase_probs(prob_df, crop_seasons)
+        if target_seasons is not None:
+            return forecast_phase_probs(prob_df, target_seasons)
         return prob_df
 
     def plot(self, ax: matplotlib.axes.Axes | None = None, **kwargs) -> matplotlib.axes.Axes:

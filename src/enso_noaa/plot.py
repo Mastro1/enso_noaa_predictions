@@ -333,7 +333,7 @@ def plot_enso_phase_metric(
     weighted_value: float | None = None,
     unconditional_value: float | None = None,
     year_col: str = "year",
-    metric_label: str = "Loss ratio (%)",
+    metric_label: str = "Metric Value",
     scale: float = 1.0,
     title: str = "ENSO-Conditional Metric",
     figsize: tuple[float, float] | None = None,

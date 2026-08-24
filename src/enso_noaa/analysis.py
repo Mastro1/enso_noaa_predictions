@@ -1,20 +1,15 @@
-"""ENSO phase classification and phase-conditional metric weighting.
+"""ENSO phase classification and seasonal probability aggregation.
 
-Generic helpers shared by deal notebooks. The workflow is:
+The workflow provides generic tools for:
 
-1. :func:`classify_enso_phases` — average RONI over the crop-season seasons and
+1. :func:`classify_enso_phases` — average RONI over a multi-month season window and
    bin each historical year into La Nina / Neutral / El Nino.
-2. :func:`forecast_phase_probs` — collapse the IRI probability table over the
-   crop seasons into one probability per phase for the upcoming season.
+2. :func:`forecast_phase_probs` — collapse a probability forecast table over target
+   seasons into one aggregated probability per phase.
 3. :func:`phase_conditional_metric` — compute a per-phase summary of any yearly
-   metric (loss ratio, burning cost, payout, ...), optionally exposure-weighted.
-4. :func:`enso_weighted_value` — blend the phase-conditional metric using the
-   forecast (or judgemental) phase probabilities, falling back to the
-   unconditional value for phases with no history.
-
-The metric is intentionally generic: pass ``value_col="lr"`` with
-``weight_col="premium"`` for a premium-weighted loss ratio, or
-``value_col="stoploss_payout_pct_gnpi"`` for a simple-mean payout.
+   climate metric, optionally weighted.
+4. :func:`enso_weighted_value` — blend phase-conditional metrics using forecast
+   phase probabilities.
 """
 
 from __future__ import annotations
@@ -39,23 +34,23 @@ SEASON_CENTER_MONTH = {
 }
 
 
-def _season_year_offsets(crop_seasons: list[str]) -> dict[str, int]:
-    """Row-offset per season so a *cross-year* crop window is assembled correctly.
+def _season_year_offsets(seasons: list[str]) -> dict[str, int]:
+    """Row-offset per season so a *cross-year* seasonal window is assembled correctly.
 
-    A crop window that straddles the Dec->Jan boundary (e.g. the austral summer
-    ``["NDJ", "DJF", "JFM"]``) draws its late-calendar seasons (``NDJ``/``OND``,
+    A season window that straddles the Dec->Jan boundary (e.g. southern hemisphere
+    summer ``["NDJ", "DJF", "JFM"]``) draws its late-calendar seasons (``NDJ``/``OND``,
     centered Nov/Dec) from the *previous* RONI row relative to its early-calendar
     seasons (``DJF``/``JFM``, centered Jan/Feb). The window is labelled by the
     year of its January, so the late seasons get offset ``-1`` (taken from row
     ``Y-1``) and the early ones ``0``.
 
-    Non-wrapping windows (e.g. Ethiopian Meher ``["JAS","ASO","SON"]``) return
+    Non-wrapping windows (e.g. ``["JAS", "ASO", "SON"]``) return
     all-zero offsets, leaving behaviour unchanged.
     """
-    months = {s: SEASON_CENTER_MONTH[s] for s in crop_seasons}
+    months = {s: SEASON_CENTER_MONTH[s] for s in seasons}
     vals = sorted(months.values())
     if max(vals) - min(vals) <= 6:
-        return {s: 0 for s in crop_seasons}  # contiguous within one calendar year
+        return {s: 0 for s in seasons}  # contiguous within one calendar year
 
     # Wrap: split the sorted center months at their largest gap; the upper
     # cluster (late-calendar months, e.g. {11, 12}) belongs to the prior row.
@@ -67,27 +62,27 @@ def _season_year_offsets(crop_seasons: list[str]) -> dict[str, int]:
 
 def classify_enso_phases(
     roni_df: pd.DataFrame,
-    crop_seasons: list[str],
+    seasons: list[str] | None = None,
     *,
     warm_threshold: float = 0.5,
     cool_threshold: float = -0.5,
     year_col: str | None = None,
     **kwargs: Any,
 ) -> pd.DataFrame:
-    """Classify each crop year into an ENSO phase from its crop-window RONI mean.
+    """Classify each year into an ENSO phase from its multi-month season RONI mean.
 
     Cross-year windows are handled correctly: seasons centered late in the
     calendar (e.g. ``NDJ``) are pulled from the previous RONI row so the whole
-    austral summer is assembled into a single label year (the year of its
+    wrapping window is assembled into a single label year (the year of its
     January). See :func:`_season_year_offsets`.
 
     Parameters
     ----------
     roni_df :
         Output of :func:`fetch_roni` (``year`` / ``Year`` + season columns).
-    crop_seasons :
-        3-month season codes spanning the crop window (e.g. austral summer
-        ``["NDJ", "DJF", "JFM"]``; Ethiopian Meher ``["JAS", "ASO", "SON"]``).
+    seasons :
+        3-month season codes spanning the window (e.g.
+        ``["NDJ", "DJF", "JFM"]`` or ``["JAS", "ASO", "SON"]``).
     warm_threshold, cool_threshold :
         RONI cut-offs (degC) for El Nino / La Nina; Neutral lies in between.
     year_col :
@@ -97,9 +92,13 @@ def classify_enso_phases(
     -------
     pd.DataFrame
         Columns ``[year_col, 'roni_season', 'enso_phase']``. ``year_col`` is the
-        crop-window label year (for a wrapping window, the year of its January).
-        Only years with *all* crop seasons available are returned.
+        window label year (for a wrapping window, the year of its January).
+        Only years with *all* requested seasons available are returned.
     """
+    target_seasons = seasons if seasons is not None else kwargs.get("crop_seasons")
+    if target_seasons is None:
+        raise ValueError("Must provide 'seasons' list of 3-month season codes.")
+
     if "warm_thresh" in kwargs:
         warm_threshold = kwargs["warm_thresh"]
     if "cool_thresh" in kwargs:
@@ -115,19 +114,19 @@ def classify_enso_phases(
     else:
         actual_year_col = year_col
 
-    missing = [s for s in crop_seasons if s not in roni_df.columns]
+    missing = [s for s in target_seasons if s not in roni_df.columns]
     if missing:
-        raise ValueError(f"crop_seasons {missing} not found in roni_df columns.")
-    unknown = [s for s in crop_seasons if s not in SEASON_CENTER_MONTH]
+        raise ValueError(f"seasons {missing} not found in roni_df columns.")
+    unknown = [s for s in target_seasons if s not in SEASON_CENTER_MONTH]
     if unknown:
         raise ValueError(f"Unknown season code(s): {unknown}.")
 
-    offsets = _season_year_offsets(crop_seasons)
+    offsets = _season_year_offsets(target_seasons)
     base = roni_df.set_index(actual_year_col)
 
-    # Re-label each season column to the crop-window label year, then align.
+    # Re-label each season column to the window label year, then align.
     cols = []
-    for s in crop_seasons:
+    for s in target_seasons:
         c = base[s].copy()
         c.index = c.index - offsets[s]   # row year y -> label year y - offset
         cols.append(c.rename(s))
@@ -160,12 +159,6 @@ def plume_to_phase_probs(
 ) -> pd.DataFrame:
     """Derive a season x phase probability table from the IRI Nino 3.4 plume.
 
-    The IRI page no longer serves the static probability table, so we rebuild
-    equivalent probabilities from the model plume returned by
-    :func:`pricing.enso.get_enso_predictions` (``model="all"``): for each
-    forecast season, the probability of a phase is the fraction of models whose
-    Nino 3.4 SST anomaly falls in that phase's bin.
-
     Parameters
     ----------
     plume_df :
@@ -180,8 +173,7 @@ def plume_to_phase_probs(
     -------
     pd.DataFrame
         Columns ``['season', 'p_lanina', 'p_neutral', 'p_elnino']`` (percentages),
-        i.e. the same schema as :func:`fetch_iri_forecast`, usable directly by
-        :func:`forecast_phase_probs`.
+        usable directly by :func:`forecast_phase_probs`.
     """
     df = plume_df.copy()
     if models_only and "Type" in df.columns:
@@ -209,23 +201,28 @@ def plume_to_phase_probs(
 
 def forecast_phase_probs(
     prob_source: Any,
-    crop_seasons: list[str],
+    seasons: list[str] | None = None,
+    **kwargs: Any,
 ) -> dict[str, float]:
-    """Average ENSO phase probabilities over the crop seasons (as fractions).
+    """Average ENSO phase probabilities over the specified seasons (as fractions).
 
     Parameters
     ----------
     prob_source : pd.DataFrame or ENSOForecastResult
         DataFrame or forecast result containing ``season``/``Season`` and
         ``p_lanina``, ``p_neutral``, ``p_elnino`` columns.
-    crop_seasons : list[str]
-        List of 3-letter seasons spanning the crop window (e.g. ``['DJF', 'JFM']``).
+    seasons : list[str]
+        List of 3-letter seasons spanning the window (e.g. ``['DJF', 'JFM']``).
 
     Returns
     -------
     dict[str, float]
         Dict keyed by ``'El Nino' / 'Neutral' / 'La Nina'`` summing to ~1.0.
     """
+    target_seasons = seasons if seasons is not None else kwargs.get("crop_seasons")
+    if target_seasons is None:
+        raise ValueError("Must provide 'seasons' list of 3-letter season codes.")
+
     if hasattr(prob_source, "to_dataframe"):
         df = prob_source.to_dataframe()
     elif isinstance(prob_source, pd.DataFrame):
@@ -237,10 +234,10 @@ def forecast_phase_probs(
     if season_col not in df.columns:
         raise ValueError(f"No season column found in forecast DataFrame (columns: {list(df.columns)})")
 
-    sub = df[df[season_col].isin(crop_seasons)]
+    sub = df[df[season_col].isin(target_seasons)]
     if sub.empty:
         raise ValueError(
-            f"None of the crop seasons {crop_seasons} are in the forecast "
+            f"None of the target seasons {target_seasons} are in the forecast "
             f"(available: {sorted(df[season_col].unique())})."
         )
     return {
@@ -259,7 +256,7 @@ def phase_conditional_metric(
     year_col: str = "year",
     year_offset: int = 0,
 ) -> tuple[pd.DataFrame, pd.DataFrame, float]:
-    """Compute a phase-conditional summary of a yearly metric.
+    """Compute a phase-conditional summary of a yearly climate metric.
 
     Parameters
     ----------
@@ -269,17 +266,15 @@ def phase_conditional_metric(
     phase_df :
         Output of :func:`classify_enso_phases`.
     value_col :
-        Metric to summarise (e.g. ``"lr"``, ``"stoploss_payout_pct_gnpi"``).
+        Metric to summarise (e.g. ``"anomaly"``, ``"rainfall"``, ``"temperature"``).
     weight_col :
         If given, the per-phase value is the weighted mean
-        ``sum(value*weight) / sum(weight)`` (e.g. premium-weighted LR);
-        otherwise a simple mean.
+        ``sum(value*weight) / sum(weight)``; otherwise a simple mean.
     year_col :
         Year column name in both frames.
     year_offset :
-        Added to ``phase_df[year_col]`` before merging, to align a season-year
-        convention with the RONI calendar year (e.g. ``+1`` if the treaty year
-        labels the planting year while RONI uses the harvest year).
+        Added to ``phase_df[year_col]`` before merging, to align different season-year
+        labeling conventions with the calendar year.
 
     Returns
     -------

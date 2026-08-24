@@ -11,7 +11,7 @@ Key Features:
     * **NOAA CPC ENSO Strengths**: 9-category detailed ENSO strength probabilities.
     * **NOAA Historical RONI**: Complete historical RONI monthly observations since 1950.
     * **IRI Multi-Model Plume**: Dynamical and statistical multi-model ENSO predictions.
-    * **Phase Classification & Weighting**: Parametric pricing, burning cost, and loss ratio weighting by ENSO phase.
+    * **Phase Classification & Weighting**: Multi-season phase classification and probability aggregation.
     * **Publication-Quality Visualizations**: Ready-to-use Matplotlib charts mirroring official climate agency layouts.
 
 Basic Usage:

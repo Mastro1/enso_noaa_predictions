@@ -1,5 +1,5 @@
 site_name: enso_noaa_predictions
-site_description: Python toolkit for NOAA CPC and IRI ENSO forecasts, RONI observations, phase classification, and parametric climate analytics.
+site_description: Python toolkit for NOAA CPC and IRI ENSO forecasts, RONI observations, phase classification, and climate analytics.
 site_author: Massimo Poretti
 site_url: https://mastro1.github.io/enso_noaa_predictions/
 repo_url: https://github.com/Mastro1/enso_noaa_predictions
@@ -80,7 +80,6 @@ nav:
   - User Guide:
       - NOAA CPC RONI Forecasts: user-guide/noaa_roni.md
       - IRI Multi-Model Plumes: user-guide/iri_plume.md
-      - Phase Classification & Pricing: user-guide/phase_weighting.md
       - Visualization & Plotting: user-guide/plotting.md
   - API Reference:
       - enso_noaa.client: api/client.md

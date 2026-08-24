@@ -1,4 +1,4 @@
-"""Tests for ENSO phase classification, wrapping seasons, and parametric loss weighting."""
+"""Tests for ENSO phase classification, wrapping seasons, and metric weighting."""
 
 import unittest
 
@@ -13,7 +13,7 @@ from enso_noaa.analysis import (
 
 
 class TestAnalysis(unittest.TestCase):
-    """Test suite for analysis and pricing calculations."""
+    """Test suite for analysis and seasonal calculations."""
 
     def setUp(self):
         # Synthetic historical RONI DataFrame (1980-1984)
@@ -38,7 +38,7 @@ class TestAnalysis(unittest.TestCase):
     def test_classify_enso_phases(self):
         phases_df = classify_enso_phases(
             self.hist_roni,
-            crop_seasons=["JAS", "ASO", "SON"],
+            seasons=["JAS", "ASO", "SON"],
             cool_thresh=-0.5,
             warm_thresh=0.5,
         )
@@ -57,18 +57,18 @@ class TestAnalysis(unittest.TestCase):
     def test_phase_conditional_metric_and_weighted_value(self):
         phases_df = classify_enso_phases(
             self.hist_roni,
-            crop_seasons=["JAS", "ASO", "SON"],
+            seasons=["JAS", "ASO", "SON"],
         )
-        crop_df = pd.DataFrame({
+        metric_df = pd.DataFrame({
             "year": [1980, 1981, 1982, 1983, 1984],
-            "loss_ratio": [0.4, 0.9, 0.2, 0.5, 0.8],
-            "premium": [100.0] * 5,
+            "value": [0.4, 0.9, 0.2, 0.5, 0.8],
+            "weight": [100.0] * 5,
         })
         merged, summary, unconditional = phase_conditional_metric(
-            crop_df,
+            metric_df,
             phases_df,
-            value_col="loss_ratio",
-            weight_col="premium",
+            value_col="value",
+            weight_col="weight",
         )
         self.assertIn("phase", summary.columns)
         self.assertIn("weighted_mean", summary.columns)

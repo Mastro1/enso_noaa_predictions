@@ -2,18 +2,18 @@
 
 <div align="center">
 
+[![PyPI](https://img.shields.io/pypi/v/enso-noaa-predictions.svg)](https://pypi.org/project/enso-noaa-predictions/)
 [![CI](https://github.com/Mastro1/enso_noaa_predictions/actions/workflows/ci.yml/badge.svg)](https://github.com/Mastro1/enso_noaa_predictions/actions/workflows/ci.yml)
 [![Docs](https://github.com/Mastro1/enso_noaa_predictions/actions/workflows/docs.yml/badge.svg)](https://mastro1.github.io/enso_noaa_predictions)
 [![Python Version](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://pypi.org/project/enso-noaa-predictions/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code Style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-**A Python toolkit for NOAA CPC and IRI El Niño–Southern Oscillation (ENSO) forecasts, Relative Oceanic Niño Index (RONI) observations, phase classification, and parametric climate risk analytics.**
+**A Python toolkit for NOAA CPC and IRI El Niño–Southern Oscillation (ENSO) forecasts, Relative Oceanic Niño Index (RONI) observations, phase classification, and climate analytics.**
 
 [Key Features](#key-features) •
 [Installation](#installation) •
 [Quickstart](#quickstart) •
-[User Guide](#user-guide) •
 [Documentation](https://mastro1.github.io/enso_noaa_predictions) •
 [License](#license)
 
@@ -29,14 +29,14 @@ The **El Niño–Southern Oscillation (ENSO)** is the most prominent driver of y
 1. **Live NOAA CPC RONI Forecasts**: Fetch official 9-season RONI percentile fan charts (5% to 95%), categorical ENSO probabilities, and 9-category strength distributions.
 2. **Historical Archives & Observations**: Access retrospective forecast archives and continuous historical RONI observations since 1950.
 3. **IRI Multi-Model Plume**: Retrieve dynamical and statistical model plumes with automatic local caching.
-4. **Parametric & Insurance Pricing**: Classify historical crop seasons across calendar boundaries and weight burning cost or loss ratios by seasonal forecast probabilities.
+4. **Seasonal Phase Classification**: Classify historical years and seasons across calendar boundaries into ENSO phases.
 5. **Publication-Ready Visualizations**: Generate Matplotlib charts replicating official climate agency visual standards.
 
 ---
 
 ## Installation
 
-### From PyPI (once published)
+### From PyPI
 ```bash
 pip install enso-noaa-predictions
 ```
@@ -151,48 +151,6 @@ archive = client.get_forecast(product="outlook", year=2024, month=1)
 
 ---
 
-### 🌾 Agricultural & Parametric Risk Weighting
-Classify historical years by ENSO phase over custom crop windows—even those straddling the December–January boundary (e.g., Austral summer `NDJ`, `DJF`, `JFM`)—and compute forecast-weighted loss metrics:
-
-```python
-from enso_noaa import classify_enso_phases, enso_weighted_value, phase_conditional_metric, plot_enso_phase_metric
-
-# 1. Classify historical years based on crop season RONI
-phase_history = classify_enso_phases(
-    historical_df, 
-    crop_seasons=["NDJ", "DJF", "JFM"],
-    cool_thresh=-0.5, 
-    warm_thresh=0.5
-)
-
-# 2. Compute phase-conditional loss ratio summary
-merged, cond_summary, unconditional = phase_conditional_metric(
-    crop_df, 
-    phase_history, 
-    value_col="loss_ratio", 
-    weight_col="premium"
-)
-
-# 3. Blend conditional values using upcoming seasonal forecast probabilities
-forecast_probs = {"El Nino": 0.15, "Neutral": 0.65, "La Nina": 0.20}
-weighted_lr = enso_weighted_value(cond_summary, forecast_probs)
-print(f"ENSO-Weighted Expected Loss Ratio: {weighted_lr:.2%}")
-
-# 4. Plot two-panel diagnostic
-plot_enso_phase_metric(
-    merged, cond_summary,
-    value_col="loss_ratio",
-    weighted_value=weighted_lr,
-    unconditional_value=unconditional
-)
-```
-
-<div align="center">
-  <img src="docs/assets/phase_metric.png" alt="ENSO Phase Conditional Diagnostic" width="85%" />
-</div>
-
----
-
 ### 📈 IRI Multi-Model Plume (Legacy / Discontinued by Upstream)
 
 > [!WARNING]
@@ -226,8 +184,8 @@ except RuntimeError as exc:
 | [`enso_noaa.noaa`](src/enso_noaa/noaa.py) | `NOAAENSOProvider` for live scraping and parsing of CPC RONI tables & archives. |
 | [`enso_noaa.iri`](src/enso_noaa/iri.py) | `IRIENSOProvider` for IRI plume downloads, parsing, and caching. |
 | [`enso_noaa.base`](src/enso_noaa/base.py) | Abstract `BaseENSOProvider` and rich `ENSOForecastResult` domain object. |
-| [`enso_noaa.analysis`](src/enso_noaa/analysis.py) | Cross-boundary phase classification, probability aggregation, and parametric weighting. |
-| [`enso_noaa.plot`](src/enso_noaa/plot.py) | Clean Matplotlib charting routines for outlooks, probabilities, and phase metrics. |
+| [`enso_noaa.analysis`](src/enso_noaa/analysis.py) | Cross-boundary phase classification and probability aggregation. |
+| [`enso_noaa.plot`](src/enso_noaa/plot.py) | Clean Matplotlib charting routines for outlooks, probabilities, and strengths. |
 | [`enso_noaa.sources`](src/enso_noaa/sources.py) | URL constants and official data endpoint registry. |
 
 ---

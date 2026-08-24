@@ -6,8 +6,8 @@
 # 2. **NOAA CPC ENSO Probabilities** (El Niño / Neutral / La Niña chances)
 # 3. **NOAA CPC ENSO Strength Probabilities** (9-category stacked distribution)
 # 4. **NOAA CPC Historical Archives** lookup
-# 5. **Historical RONI observations** & phase classification
-# 6. **Phase-conditional weighting** for parametric & insurance pricing
+# 5. **Historical RONI observations** & seasonal phase classification
+# 6. **Seasonal probability aggregation** across multi-month windows
 # 7. **Columbia Climate School IRI provider** (`source="iri"`) with local cache fallback
 
 # %%
@@ -52,10 +52,10 @@ plt.show()
 
 # %% [markdown]
 # ### 1.2 Downstream Format (Extract Specific Percentiles)
-# Loss modeling workflows can extract any specific percentile (e.g. `50%`, `95%`, `5%`) in a 1-row format.
+# Downstream analysis workflows can extract any specific percentile (e.g. `50%`, `95%`, `5%`) in a 1-row format.
 
 # %%
-# Median / 50% forecast (default for loss curve calibration)
+# Median / 50% forecast
 p50_row = outlook_res.get_percentile("50%")
 print("50% (Median/Mean) Row for Downstream Models:")
 print(p50_row)
@@ -113,27 +113,27 @@ plt.show()
 # %% [markdown]
 # ## 5. Historical RONI Observations & Phase Classification
 #
-# Fetches NOAA's complete historical RONI timeseries from 1950 to present, and classifies crop seasons into ENSO phases.
+# Fetches NOAA's complete historical RONI timeseries from 1950 to present, and classifies multi-month seasons into ENSO phases.
 
 # %%
 roni_hist = client.get_historical_roni()
 print(f"Historical RONI record: {len(roni_hist)} years ({roni_hist['year'].min()} - {roni_hist['year'].max()})")
 print(roni_hist.tail())
 
-# Classify austral summer crop window (e.g. Zambia/Botswana NDJ, DJF, JFM)
-crop_window = ["NDJ", "DJF", "JFM"]
-classified_phases = classify_enso_phases(roni_hist, crop_window)
+# Classify multi-month season window (e.g. NDJ, DJF, JFM)
+season_window = ["NDJ", "DJF", "JFM"]
+classified_phases = classify_enso_phases(roni_hist, season_window)
 print("\nClassified ENSO Phases (Recent 5 years):")
 print(classified_phases.tail())
 
 # %% [markdown]
-# ## 6. Phase-Conditional Metric Weighting
+# ## 6. Seasonal Probability Aggregation
 #
-# Collapse forecast probabilities over crop seasons to compute upcoming season phase probabilities.
+# Collapse forecast probabilities over target seasons to compute upcoming season phase probabilities.
 
 # %%
-phase_weights = probs_res.get_phase_probabilities(crop_seasons=["OND", "NDJ", "DJF"])
-print("Upcoming Crop Window Phase Probabilities:")
+phase_weights = probs_res.get_phase_probabilities(seasons=["OND", "NDJ", "DJF"])
+print("Upcoming Season Window Phase Probabilities:")
 for phase, prob in phase_weights.items():
     print(f"  {phase}: {prob*100:.1f}%")
 

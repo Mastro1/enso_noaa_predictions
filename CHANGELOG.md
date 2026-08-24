@@ -15,8 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Historical RONI Observations**: Automated extraction of historical monthly RONI observations since 1950.
 - **Historical RONI Archives**: Retrospective monthly forecast archive lookup.
 - **IRI Multi-Model Plume**: Plume forecast fetching for dynamical and statistical climate models with offline local caching.
-- **Phase Classification**: RONI threshold-based ENSO phase classification supporting wrapping crop seasons (e.g., austral summer `NDJ-DJF-JFM`).
-- **Parametric Loss & Pricing Weighting**: `phase_conditional_metric` and `enso_weighted_value` for blending loss ratios and payouts with forecast probabilities.
+- **Phase Classification**: RONI threshold-based ENSO phase classification supporting multi-month wrapping seasons (e.g., southern hemisphere summer `NDJ-DJF-JFM`).
+- **Phase-Conditional Metric Weighting**: `phase_conditional_metric` and `enso_weighted_value` for summarizing yearly metrics and blending with forecast probabilities.
 - **Publication-Ready Visualizations**: Matplotlib visualizers for RONI fan charts, probability bar charts, stacked strength charts, and phase conditional metrics.
 - **Dual Package Imports**: Support for both `import enso_noaa` and `import enso_noaa_predictions`.
 - **Complete Test & Offline Fixture Suite**: Comprehensive test suite with captured fixtures for zero-network testing.
