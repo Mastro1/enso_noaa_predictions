@@ -356,10 +356,10 @@ def plot_enso_phase_metric(
 
         phase_col = "enso_phase" if "enso_phase" in summary_df.columns else "phase"
         val_col = "value" if "value" in summary_df.columns else ("weighted_mean" if "weighted_mean" in summary_df.columns else summary_df.columns[1])
-        
+
         phases = summary_df[phase_col].tolist()
         heights = summary_df[val_col].tolist()
-        
+
         bars = ax.bar(
             phases, heights,
             color=[PHASE_COLORS.get(p, _DEFAULT_COLOR) for p in phases],
