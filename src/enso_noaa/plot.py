@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
@@ -190,7 +189,7 @@ def plot_noaa_strengths(
     bottom = np.zeros(len(seasons))
     width = 0.38
 
-    for label, col_idx, key, facecolor, edgecolor, lw in categories:
+    for _label, col_idx, key, facecolor, edgecolor, lw in categories:
         vals = None
         if has_10_cols and col_idx < df.shape[1]:
             vals = pd.to_numeric(df.iloc[:, col_idx], errors="coerce").fillna(0).to_numpy(dtype=float)
@@ -434,8 +433,8 @@ def plot_enso_phase_metric(
                             label=f"ENSO-weighted ({weighted_value:.2f})")
         handles, labels = axes[1].get_legend_handles_labels()
         seen = {}
-        for h, l in zip(handles, labels):
-            seen.setdefault(l, h)
+        for handle, label in zip(handles, labels):
+            seen.setdefault(label, handle)
         axes[1].legend(seen.values(), seen.keys(), fontsize=9)
         axes[1].set_xlabel("Year", fontsize=12)
         axes[1].set_ylabel(metric_label, fontsize=12)

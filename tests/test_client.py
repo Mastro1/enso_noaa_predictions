@@ -2,9 +2,11 @@
 
 import unittest
 from unittest.mock import patch
+
 import pandas as pd
-from enso_noaa.client import ENSOClient, get_enso_predictions
+
 from enso_noaa.base import ENSOForecastResult
+from enso_noaa.client import ENSOClient, get_enso_predictions
 
 
 class TestENSOClient(unittest.TestCase):

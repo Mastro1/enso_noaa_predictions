@@ -1,13 +1,14 @@
 """Tests for ENSO phase classification, wrapping seasons, and parametric loss weighting."""
 
 import unittest
+
 import pandas as pd
-import numpy as np
+
 from enso_noaa.analysis import (
-    classify_enso_phases,
-    phase_conditional_metric,
-    enso_weighted_value,
     _season_year_offsets,
+    classify_enso_phases,
+    enso_weighted_value,
+    phase_conditional_metric,
 )
 
 

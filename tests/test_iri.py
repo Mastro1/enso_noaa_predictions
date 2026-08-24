@@ -2,9 +2,11 @@
 
 import unittest
 from pathlib import Path
+
 import pandas as pd
-from enso_noaa.iri import IRIENSOProvider
+
 from enso_noaa.base import ENSOForecastResult
+from enso_noaa.iri import IRIENSOProvider
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 

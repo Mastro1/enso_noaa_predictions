@@ -2,9 +2,11 @@
 
 import unittest
 from pathlib import Path
+
 from bs4 import BeautifulSoup
-from enso_noaa.noaa import NOAAENSOProvider
+
 from enso_noaa.base import ENSOForecastResult, normalise_text
+from enso_noaa.noaa import NOAAENSOProvider
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
@@ -14,11 +16,11 @@ class TestNOAAProvider(unittest.TestCase):
 
     def setUp(self):
         self.provider = NOAAENSOProvider()
-        with open(FIXTURES_DIR / "noaa_outlook.html", "r", encoding="utf-8") as f:
+        with open(FIXTURES_DIR / "noaa_outlook.html", encoding="utf-8") as f:
             self.outlook_html = f.read()
-        with open(FIXTURES_DIR / "noaa_probabilities.html", "r", encoding="utf-8") as f:
+        with open(FIXTURES_DIR / "noaa_probabilities.html", encoding="utf-8") as f:
             self.probs_html = f.read()
-        with open(FIXTURES_DIR / "noaa_strengths.html", "r", encoding="utf-8") as f:
+        with open(FIXTURES_DIR / "noaa_strengths.html", encoding="utf-8") as f:
             self.strengths_html = f.read()
 
     def test_parse_issuance(self):

@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import re
 import warnings
-from typing import Any
 
 import numpy as np
 import pandas as pd
 from bs4 import BeautifulSoup
 
-from .base import BaseENSOProvider, ENSOForecastResult, normalise_text
+from .base import BaseENSOProvider, ENSOForecastResult
 
 SEASON_COLS = [
     "DJF", "JFM", "FMA", "MAM", "AMJ", "MJJ",
@@ -282,6 +281,7 @@ class NOAAENSOProvider(BaseENSOProvider):
                 f"NOAA RONI archive endpoint currently does not store past 'outlook' tables; "
                 f"fetching '{params['type']}' for {month_str}/{year} instead.",
                 UserWarning,
+                stacklevel=2,
             )
 
         resp = self.session.get(self.ARCHIVES_URL, params=params, timeout=self.timeout)

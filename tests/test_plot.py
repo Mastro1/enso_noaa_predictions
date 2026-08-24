@@ -1,18 +1,20 @@
 """Tests for Matplotlib plotting functions in headless mode."""
 
-import unittest
 import tempfile
+import unittest
 from pathlib import Path
+
 import matplotlib
-matplotlib.use("Agg")  # Non-interactive headless backend for CI/tests
 import matplotlib.pyplot as plt
 import pandas as pd
 
+matplotlib.use("Agg")  # Non-interactive headless backend for CI/tests
+
 from enso_noaa.plot import (
+    plot_enso_phase_metric,
     plot_noaa_outlook,
     plot_noaa_probabilities,
     plot_noaa_strengths,
-    plot_enso_phase_metric,
 )
 
 

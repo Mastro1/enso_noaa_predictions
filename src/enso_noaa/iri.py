@@ -5,11 +5,9 @@ from __future__ import annotations
 import datetime
 import re
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
-import requests
 from bs4 import BeautifulSoup
 
 from .base import BaseENSOProvider, ENSOForecastResult, normalise_text

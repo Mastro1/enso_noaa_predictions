@@ -50,9 +50,9 @@ from .client import (
 )
 from .iri import IRIENSOProvider
 from .noaa import (
-    NOAAENSOProvider,
     SEASON_COLS,
     VALID_SEASONS,
+    NOAAENSOProvider,
 )
 from .plot import (
     plot_enso_forecast,
