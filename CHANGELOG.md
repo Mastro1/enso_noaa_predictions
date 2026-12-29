@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - Unreleased
+
+### Added
+- `list_archive(product)` on `ENSOClient` and `NOAAENSOProvider`: the months NOAA has archived for each product.
+
+### Fixed
+- Archived forecasts (`year=`/`month=`) returned an empty table because the wrong table was read from NOAA's archive page.
+- Archived `outlook` requests now return the outlook percentiles instead of being replaced by `probabilities`.
+
+### Changed
+- A month NOAA has not archived now raises `ValueError` instead of returning an empty table labelled "Aug 2026".
+- Passing only one of `year` and `month` raises `ValueError` instead of silently returning the live forecast.
+- Phase functions take `seasons`; the previous name `crop_seasons` is still accepted.
+
 ## [0.1.0] - 2026-08-21
 
 ### Added
