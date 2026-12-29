@@ -82,6 +82,15 @@ plt.show()
 You can query retrospective monthly forecasts from the NOAA CPC archive using `year` and `month`:
 
 ```python
-archive = client.get_forecast(product="outlook", year=2024, month=3)
+# Months NOAA has archived, e.g. [(2026, 4), (2026, 5), ...]
+client.list_archive("probabilities")
+
+archive = client.get_forecast(product="probabilities", year=2026, month=8)
 print(f"Archive from {archive.init_month} {archive.init_year}")
 ```
+
+The columns are the same as for the live product. NOAA's archive starts in April 2026 for `probabilities` and
+`strengths`, and in August 2026 for `outlook`. Any other month raises `ValueError`.
+
+**Reproducible results:** the live forecast changes every month. To get the same numbers when a script is run
+again later, note the issuance you used (`init_month`, `init_year`) and always request it with `year` and `month`.

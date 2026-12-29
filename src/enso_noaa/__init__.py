@@ -25,7 +25,7 @@ Basic Usage:
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .analysis import (
     PHASE_COLORS,

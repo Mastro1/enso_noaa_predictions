@@ -145,8 +145,9 @@ Retrieve continuous historical 3-month running mean RONI observations from 1950 
 # Historical RONI table
 historical_df = client.get_historical_roni()
 
-# Retrospective forecast from a specific issuance (e.g. January 2024)
-archive = client.get_forecast(product="outlook", year=2024, month=1)
+# Retrospective forecast from a specific issuance (e.g. August 2026)
+client.list_archive("outlook")  # available (year, month) pairs
+archive = client.get_forecast(product="outlook", year=2026, month=8)
 ```
 
 ---

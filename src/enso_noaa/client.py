@@ -33,6 +33,11 @@ class ENSOClient:
         """Fetch forecast from the configured provider."""
         return self.provider.fetch_forecast(product=product, **kwargs)
 
+    def list_archive(self, product: str = "probabilities") -> list[tuple[int, int]]:
+        """List the ``(year, month)`` NOAA CPC issuances available for ``get_forecast``."""
+        noaa = self.provider if isinstance(self.provider, NOAAENSOProvider) else NOAAENSOProvider()
+        return noaa.list_archive(product)
+
     def get_historical_roni(self) -> pd.DataFrame:
         """Fetch historical RONI observations from NOAA CPC."""
         noaa = self.provider if isinstance(self.provider, NOAAENSOProvider) else NOAAENSOProvider()

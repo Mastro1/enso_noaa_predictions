@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -26,6 +25,19 @@ MONTH_ABBR = [
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 ]
 
+STRENGTH_COLS = [
+    "Season",
+    "Index <= -2.0°C",
+    "-1.5°C >= Index > -2.0°C",
+    "-1.0°C >= Index > -1.5°C",
+    "-0.5°C >= Index > -1.0°C",
+    "-0.5°C < Index < 0.5°C",
+    "0.5°C <= Index < 1.0°C",
+    "1.0°C <= Index < 1.5°C",
+    "1.5°C <= Index < 2.0°C",
+    "Index >= 2.0°C",
+]
+
 
 class NOAAENSOProvider(BaseENSOProvider):
     """Provider for NOAA CPC Relative Oceanic Nino Index (RONI) forecasts."""
@@ -34,6 +46,7 @@ class NOAAENSOProvider(BaseENSOProvider):
     PROBABILITIES_URL = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/"
     STRENGTHS_URL = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/strengths/"
     ARCHIVES_URL = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/archives/"
+    ARCHIVE_LIST_URL = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/data/enso-archive-list.json"
     RONI_HISTORICAL_URL = "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/"
 
     @property
@@ -47,7 +60,14 @@ class NOAAENSOProvider(BaseENSOProvider):
             m = re.search(r"Issued\s+([A-Za-z]+)\s+(\d{4})", text, re.IGNORECASE)
             if m:
                 return m.group(1).title()[:3], int(m.group(2))
-        return "Aug", 2026
+        raise ValueError("Could not find the forecast issue date on the NOAA page.")
+
+    @staticmethod
+    def _is_archive(year: int | None, month: int | None) -> bool:
+        """True for a past issuance; rejects half a date, which would silently fetch live data."""
+        if (year is None) != (month is None):
+            raise ValueError("Pass both 'year' and 'month' for an archived forecast, or neither.")
+        return year is not None
 
     def _extract_season(self, th) -> str:
         """Extract 3-letter season code from table header cell."""
@@ -104,7 +124,7 @@ class NOAAENSOProvider(BaseENSOProvider):
         ENSOForecastResult
             Contains DataFrame with columns ``['Season', '5%', '15%', '25%', '50%', '75%', '85%', '95%']``.
         """
-        if year is not None and month is not None:
+        if self._is_archive(year, month):
             return self.fetch_archive(product="outlook", year=year, month=month)
 
         resp = self.session.get(self.OUTLOOK_URL, timeout=self.timeout)
@@ -112,7 +132,7 @@ class NOAAENSOProvider(BaseENSOProvider):
         soup = BeautifulSoup(resp.content, "html.parser")
 
         init_month, init_year = self._parse_issuance(soup)
-        table = soup.find("table", id="outlook-table") or soup.find("table")
+        table = soup.find("table", id="outlook-table")
         if table is None:
             raise ValueError(f"Could not locate the Outlook table at {self.OUTLOOK_URL}")
 
@@ -157,7 +177,7 @@ class NOAAENSOProvider(BaseENSOProvider):
         ENSOForecastResult
             Contains DataFrame with columns ``['season', 'p_lanina', 'p_neutral', 'p_elnino']``.
         """
-        if year is not None and month is not None:
+        if self._is_archive(year, month):
             return self.fetch_archive(product="probabilities", year=year, month=month)
 
         resp = self.session.get(self.PROBABILITIES_URL, timeout=self.timeout)
@@ -165,7 +185,7 @@ class NOAAENSOProvider(BaseENSOProvider):
         soup = BeautifulSoup(resp.content, "html.parser")
 
         init_month, init_year = self._parse_issuance(soup)
-        table = soup.find("table", id="probabilities-table") or soup.find("table")
+        table = soup.find("table", id="probabilities-table")
         if table is None:
             raise ValueError(f"Could not locate the Probabilities table at {self.PROBABILITIES_URL}")
 
@@ -213,7 +233,7 @@ class NOAAENSOProvider(BaseENSOProvider):
         ENSOForecastResult
             Contains DataFrame with Season and the 9 strength categories.
         """
-        if year is not None and month is not None:
+        if self._is_archive(year, month):
             return self.fetch_archive(product="strengths", year=year, month=month)
 
         resp = self.session.get(self.STRENGTHS_URL, timeout=self.timeout)
@@ -222,22 +242,9 @@ class NOAAENSOProvider(BaseENSOProvider):
         soup = BeautifulSoup(resp.text, "html.parser")
 
         init_month, init_year = self._parse_issuance(soup)
-        table = soup.find("table", id="probabilities-table") or soup.find("table")
+        table = soup.find("table", id="probabilities-table")
         if table is None:
             raise ValueError(f"Could not locate the Strengths table at {self.STRENGTHS_URL}")
-
-        strength_cols = [
-            "Season",
-            "Index <= -2.0°C",
-            "-1.5°C >= Index > -2.0°C",
-            "-1.0°C >= Index > -1.5°C",
-            "-0.5°C >= Index > -1.0°C",
-            "-0.5°C < Index < 0.5°C",
-            "0.5°C <= Index < 1.0°C",
-            "1.0°C <= Index < 1.5°C",
-            "1.5°C <= Index < 2.0°C",
-            "Index >= 2.0°C",
-        ]
 
         rows = []
         for tr in table.find_all("tr"):
@@ -251,7 +258,7 @@ class NOAAENSOProvider(BaseENSOProvider):
             if len(tds) == 9:
                 rows.append([season] + tds)
 
-        df = pd.DataFrame(rows, columns=strength_cols)
+        df = pd.DataFrame(rows, columns=STRENGTH_COLS)
         return ENSOForecastResult(
             source=self.name,
             product="strengths",
@@ -261,81 +268,78 @@ class NOAAENSOProvider(BaseENSOProvider):
             label=f"NOAA CPC ENSO Strength Probabilities ({init_month} {init_year})",
         )
 
+    def list_archive(self, product: str = "probabilities") -> list[tuple[int, int]]:
+        """List the ``(year, month)`` issuances NOAA has archived for a product, oldest first."""
+        resp = self.session.get(self.ARCHIVE_LIST_URL, timeout=self.timeout)
+        resp.raise_for_status()
+        archives = resp.json()["enso_archives"]
+        prod_clean = product.lower().strip()
+        if prod_clean not in archives:
+            raise ValueError(f"Unknown NOAA product {product!r}. Valid options: {sorted(archives)}.")
+        entry = archives[prod_clean]
+        return sorted((int(y), int(m)) for y in entry["years"] for m in entry[y])
+
     def fetch_archive(
         self,
         product: str,
         year: int,
         month: int,
     ) -> ENSOForecastResult:
-        """Fetch historical forecast from NOAA CPC RONI archives."""
+        """Fetch the forecast issued in a past month from the NOAA CPC RONI archives.
+
+        Returns the same columns as the live product. Raises ``ValueError`` if NOAA
+        holds no forecast for that month, or returns a different month.
+        """
         prod_clean = product.lower().strip()
-        month_str = MONTH_MAP.get(month, f"{month:02d}")
-
-        params = {
-            "type": "probabilities" if prod_clean == "outlook" else prod_clean,
-            "month": month_str,
-            "year": str(year),
-        }
-        if prod_clean == "outlook":
-            warnings.warn(
-                f"NOAA RONI archive endpoint currently does not store past 'outlook' tables; "
-                f"fetching '{params['type']}' for {month_str}/{year} instead.",
-                UserWarning,
-                stacklevel=2,
+        if prod_clean not in ("outlook", "probabilities", "strengths"):
+            raise ValueError(
+                f"Unknown NOAA product {product!r}. Valid options: 'outlook', 'probabilities', 'strengths'."
             )
+        if month not in MONTH_MAP:
+            raise ValueError(f"month must be an integer from 1 to 12, got {month!r}.")
+        month_str = MONTH_MAP[month]
 
-        resp = self.session.get(self.ARCHIVES_URL, params=params, timeout=self.timeout)
+        resp = self.session.get(
+            self.ARCHIVES_URL,
+            params={"type": prod_clean, "month": month_str, "year": str(year)},
+            timeout=self.timeout,
+        )
         resp.raise_for_status()
         resp.encoding = "utf-8"
         soup = BeautifulSoup(resp.text, "html.parser")
 
-        init_month, init_year = self._parse_issuance(soup)
-
-        table = soup.find("table", id="probabilities-table") or soup.find("table")
-        if table is None:
+        # NOAA answers 200 with no table when it holds no forecast for that month.
+        table = soup.find("table", id="enso-archives-table")
+        rows = []
+        for tr in table.find_all("tr") if table else []:
+            th = tr.find("th")
+            tds = tr.find_all("td")
+            if th and tds:
+                rows.append([self._extract_season(th)] + [float(td.get_text(strip=True)) for td in tds])
+        if not rows:
             raise ValueError(
-                f"No archived table found for type={prod_clean}, month={month_str}, year={year}."
+                f"NOAA has no archived '{prod_clean}' forecast for {month_str}/{year}. "
+                "Use list_archive() to see the available months."
             )
 
-        rows = []
-        for tr in table.find_all("tr"):
-            if "cell-headings" in tr.get("class", []):
-                continue
-            th = tr.find("th")
-            if not th:
-                continue
-            season = self._extract_season(th)
-            tds = [float(td.get_text(strip=True)) for td in tr.find_all("td")]
-            rows.append([season] + tds)
+        init_month, init_year = self._parse_issuance(soup)
+        if (init_month, init_year) != (MONTH_ABBR[month - 1], int(year)):
+            raise ValueError(
+                f"Requested the {month_str}/{year} forecast but NOAA returned {init_month} {init_year}."
+            )
 
-        if prod_clean == "probabilities" or (rows and len(rows[0]) == 4):
-            df = pd.DataFrame({
-                "season": [r[0] for r in rows],
-                "p_lanina": [r[1] for r in rows],
-                "p_neutral": [r[2] for r in rows],
-                "p_elnino": [r[3] for r in rows],
-            })
-        elif prod_clean == "strengths" or (rows and len(rows[0]) == 10):
-            strength_cols = [
-                "Season",
-                "Index <= -2.0°C",
-                "-1.5°C >= Index > -2.0°C",
-                "-1.0°C >= Index > -1.5°C",
-                "-0.5°C >= Index > -1.0°C",
-                "-0.5°C < Index < 0.5°C",
-                "0.5°C <= Index < 1.0°C",
-                "1.0°C <= Index < 1.5°C",
-                "1.5°C <= Index < 2.0°C",
-                "Index >= 2.0°C",
-            ]
-            df = pd.DataFrame(rows, columns=strength_cols)
+        if prod_clean == "outlook":
+            header_tr = table.find("tr", class_="cell-headings") or table.find("tr")
+            columns = [th.get_text(strip=True) for th in header_tr.find_all(["th", "td"])]
+        elif prod_clean == "probabilities":
+            columns = ["season", "p_lanina", "p_neutral", "p_elnino"]
         else:
-            df = pd.DataFrame(rows)
+            columns = STRENGTH_COLS
 
         return ENSOForecastResult(
             source=self.name,
             product=prod_clean,
-            data=df,
+            data=pd.DataFrame(rows, columns=columns),
             init_month=init_month,
             init_year=init_year,
             label=f"NOAA CPC Archived ENSO {prod_clean.title()} ({init_month} {init_year})",
